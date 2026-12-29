@@ -491,8 +491,8 @@
     if (!stats.length) t.innerHTML = '<tr><td class="muted">해당 조건의 데이터가 없어요.</td></tr>';
 
     const labels = stats.map(s => s.lab);
-    // 점수 축은 70~100. 70점 아래 값이 있으면 잘리지 않게 그 아래 10점 단위까지 넓힘
-    const low = Math.min(70, ...stats.flatMap(s => [s.c, s.o, s.s, s.f, s.fin]));
+    // 모두 80점 이상이면 80~100. 80점 아래 값이 있으면 잘리지 않게 그 아래 10점 단위까지 넓힘
+    const low = Math.min(80, ...stats.flatMap(s => [s.c, s.o, s.s, s.f, s.fin]));
     const yMin = Math.floor(low / 10) * 10;
     drawChart("chScore", "line", labels, [
       ["획수 점수", stats.map(s => s.c), "#2563eb"], ["획순 점수", stats.map(s => s.o), "#d98a00"],
