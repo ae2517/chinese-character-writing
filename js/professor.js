@@ -491,10 +491,13 @@
     if (!stats.length) t.innerHTML = '<tr><td class="muted">해당 조건의 데이터가 없어요.</td></tr>';
 
     const labels = stats.map(s => s.lab);
+    // 점수 축은 70~100. 70점 아래 값이 있으면 잘리지 않게 그 아래 10점 단위까지 넓힘
+    const low = Math.min(70, ...stats.flatMap(s => [s.c, s.o, s.s, s.f, s.fin]));
+    const yMin = Math.floor(low / 10) * 10;
     drawChart("chScore", "line", labels, [
       ["획수 점수", stats.map(s => s.c), "#2563eb"], ["획순 점수", stats.map(s => s.o), "#d98a00"],
       ["시작위치 점수", stats.map(s => s.s), "#1f9d55"], ["자형 점수", stats.map(s => s.f), "#8e44ad"], ["최종 점수", stats.map(s => s.fin), "#c0392b"]
-    ], "회차별 평균 점수 (0~100)", 100);
+    ], `회차별 평균 점수 (${yMin}~100)`, 100, yMin);
     drawChart("chTime", "bar", labels, [["평균 소요시간(초)", stats.map(s => s.time), "#5d6b7c"]], "회차별 평균 소요시간(초)");
 
     // 학습자별 첫 회차 → 마지막 회차
@@ -512,13 +515,13 @@
     });
   }
 
-  function drawChart(id, type, labels, sets, title, max) {
+  function drawChart(id, type, labels, sets, title, max, min = 0) {
     if (typeof Chart === "undefined") return;
     if (charts[id]) charts[id].destroy();
     charts[id] = new Chart($("#" + id), {
       type,
       data: { labels, datasets: sets.map(([label, data, color]) => ({ label, data, borderColor: color, backgroundColor: type === "bar" ? color : color + "33", tension: .25, pointRadius: 4, borderWidth: label === "최종 점수" ? 4 : 2 })) },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: title }, legend: { position: "bottom" } }, scales: { y: { beginAtZero: true, max } } }
+      options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: title }, legend: { position: "bottom" } }, scales: { y: { min, max } } }
     });
   }
 
